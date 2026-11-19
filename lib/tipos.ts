@@ -26,6 +26,7 @@ export interface Articulo {
   duracion_min: number | null;
   cupo_maximo: number | null;
   porcentaje_aportacion: number;
+  categoria: Categoria;
   variantes: Variante[];
   horarios: Horario[];
 }

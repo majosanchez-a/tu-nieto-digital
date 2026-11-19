@@ -21,6 +21,9 @@ const Palomita = () => <span className="palomita"><IconoCheck size={11} /></span
 export default async function Inicio() {
   const articulos = await obtenerArticulos();
   const kit = articulos.find((a) => a.slug === 'kit-tu-nieto-digital');
+  // Un artículo de entrada por tipo de cliente; el catálogo completo está en /tienda.
+  const DESTACADOS = ['kit-tu-nieto-digital', 'sesion-personalizada', 'taller-para-empresas', 'regala-un-taller'];
+  const destacados = DESTACADOS.map((slug) => articulos.find((a) => a.slug === slug)).filter((a) => a !== undefined);
   const precioKit = kit?.precio ?? 400;
   const porcentaje = kit?.porcentaje_aportacion ?? 30;
 
@@ -109,10 +112,10 @@ export default async function Inicio() {
         <p className="sobretitulo">Tienda solidaria</p>
         <div className="seccion-encabezado">
           <h2 id="titulo-tienda">Elige cómo protegerlos</h2>
-          <Link href="/tienda" className="enlace-flecha">Ver toda la tienda →</Link>
+          <Link href="/tienda" className="enlace-flecha">Ver los {articulos.length} artículos →</Link>
         </div>
         <div className="rejilla">
-          {articulos.map((a, i) => <TarjetaArticulo key={a.id} articulo={a} prioridad={i === 0} />)}
+          {destacados.map((a, i) => <TarjetaArticulo key={a.id} articulo={a} prioridad={i === 0} />)}
         </div>
       </section>
 

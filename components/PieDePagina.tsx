@@ -8,12 +8,12 @@ export function PieDePagina() {
           <p>Tu Nieto <span>Digital</span></p>
           <p>Tienda solidaria de seguridad digital para adultos mayores. Aguascalientes, México.</p>
         </div>
-        <nav aria-label="Productos" className="pie-columna">
+        <nav aria-label="Tienda" className="pie-columna">
           <p>TIENDA</p>
-          <Link href="/tienda/kit-tu-nieto-digital">Kit Tu Nieto Digital</Link>
-          <Link href="/tienda/sesion-personalizada">Sesión personalizada</Link>
-          <Link href="/tienda/taller-para-empresas">Taller para empresas</Link>
-          <Link href="/tienda/regala-un-taller">Regala un taller</Link>
+          <Link href="/tienda?categoria=familia">Para mi familia</Link>
+          <Link href="/tienda?categoria=empresa">Para mi empresa</Link>
+          <Link href="/tienda?categoria=comunidad">Apoyar a la comunidad</Link>
+          <Link href="/tienda">Todo el catálogo</Link>
         </nav>
         <nav aria-label="Proyecto" className="pie-columna">
           <p>PROYECTO</p>

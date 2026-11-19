@@ -20,8 +20,12 @@ export function AgregarAlCarrito({ articulo }: { articulo: Articulo }) {
   const [agregado, setAgregado] = useState('');
 
   const variante = articulo.variantes.find((v) => v.id === varianteId);
-  const maximo = articulo.tipo === 'producto' ? Math.min(10, variante?.existencias ?? 0) : articulo.horarios.length > 0 ? 1 : 3;
-  const agotado = articulo.tipo === 'producto' && conStock.length === 0;
+  const conVariantes = articulo.variantes.length > 0;
+  const esProducto = articulo.tipo === 'producto';
+  const maximo = conVariantes
+    ? Math.min(esProducto ? 10 : 3, variante?.existencias ?? 0)
+    : articulo.horarios.length > 0 ? 1 : 3;
+  const agotado = conVariantes && conStock.length === 0;
 
   function alAgregar() {
     setError('');
@@ -34,7 +38,7 @@ export function AgregarAlCarrito({ articulo }: { articulo: Articulo }) {
         return;
       }
     }
-    if (articulo.tipo === 'producto' && !variante) { setError('Elige una versión disponible.'); return; }
+    if (conVariantes && !variante) { setError(esProducto ? 'Elige una versión disponible.' : 'Elige una modalidad con cupo.'); return; }
     const horario = articulo.horarios.find((h) => h.id === horarioId);
     if (articulo.tipo === 'servicio' && articulo.horarios.length > 0 && !horario) { setError('Elige un horario.'); return; }
 
@@ -55,15 +59,15 @@ export function AgregarAlCarrito({ articulo }: { articulo: Articulo }) {
 
   return (
     <div className="compra">
-      {articulo.tipo === 'producto' && (
+      {conVariantes && (
         <fieldset className="grupo-opciones">
-          <legend>Versión de las guías</legend>
+          <legend>{esProducto ? 'Versión de las guías' : 'Modalidad'}</legend>
           <div className="opciones">
             {articulo.variantes.map((v) => (
               <label key={v.id} className={`opcion ${v.id === varianteId ? 'activa' : ''} ${v.existencias === 0 ? 'deshabilitada' : ''}`}>
                 <input type="radio" name="variante" value={v.id} checked={v.id === varianteId} disabled={v.existencias === 0}
                   onChange={() => { setVarianteId(v.id); setCantidad(1); }} />
-                <span>{v.nombre}<small>{v.existencias > 0 ? `${v.existencias} disponibles` : 'Agotado'}</small></span>
+                <span>{v.nombre}<small>{v.existencias > 0 ? `${v.existencias} ${esProducto ? 'disponibles' : 'cupos'}` : esProducto ? 'Agotado' : 'Sin cupo'}</small></span>
               </label>
             ))}
           </div>
@@ -108,13 +112,13 @@ export function AgregarAlCarrito({ articulo }: { articulo: Articulo }) {
       <div className="fila-compra">
         {articulo.tipo !== 'aportacion' && maximo > 1 && (
           <div className="selector-cantidad" role="group" aria-label="Cantidad">
-            <button type="button" onClick={() => setCantidad((c) => Math.max(1, c - 1))} disabled={cantidad <= 1} aria-label="Quitar una pieza">−</button>
+            <button type="button" onClick={() => setCantidad((c) => Math.max(1, c - 1))} disabled={cantidad <= 1} aria-label={esProducto ? 'Quitar una pieza' : 'Quitar uno'}>−</button>
             <output aria-live="polite">{cantidad}</output>
-            <button type="button" onClick={() => setCantidad((c) => Math.min(maximo, c + 1))} disabled={cantidad >= maximo} aria-label="Agregar una pieza">+</button>
+            <button type="button" onClick={() => setCantidad((c) => Math.min(maximo, c + 1))} disabled={cantidad >= maximo} aria-label={esProducto ? 'Agregar una pieza' : 'Agregar uno más'}>+</button>
           </div>
         )}
         <button type="button" className="boton boton-principal" onClick={alAgregar} disabled={agotado}>
-          <IconoCarrito /> {agotado ? 'Agotado' : articulo.tipo === 'aportacion' ? 'Agregar aportación' : 'Añadir al carrito'}
+          <IconoCarrito /> {agotado ? (esProducto ? 'Agotado' : 'Sin cupo') : articulo.tipo === 'aportacion' ? 'Agregar aportación' : 'Añadir al carrito'}
         </button>
       </div>
 

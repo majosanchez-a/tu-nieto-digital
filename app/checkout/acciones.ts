@@ -67,13 +67,14 @@ export async function crearPedido(_previo: EstadoPedido, fd: FormData): Promise<
         return { ok: false, mensaje: `La aportación debe ser de al menos $${minimo}. Ajústala en tu carrito.`, valores };
       }
     }
-    if (articulo.tipo === 'producto') {
+    if (articulo.variantes.length > 0) {
+      const esProducto = articulo.tipo === 'producto';
       const variante = articulo.variantes.find((v) => v.id === e.varianteId);
-      if (!variante) return { ok: false, mensaje: `Elige la versión del ${articulo.nombre} en tu carrito.`, valores };
+      if (!variante) return { ok: false, mensaje: `Elige ${esProducto ? 'la versión' : 'la modalidad'} de ${articulo.nombre} en tu carrito.`, valores };
       if (variante.existencias < cantidad) {
-        return { ok: false, mensaje: `Solo quedan ${variante.existencias} piezas de ${articulo.nombre} (${variante.nombre}).`, valores };
+        return { ok: false, mensaje: `Solo quedan ${variante.existencias} ${esProducto ? 'piezas' : 'cupos'} de ${articulo.nombre} (${variante.nombre}).`, valores };
       }
-      detalle = `Versión ${variante.nombre}`;
+      detalle = esProducto ? `Versión ${variante.nombre}` : `Modalidad: ${variante.nombre}`;
     }
     if (articulo.tipo === 'servicio' && articulo.horarios.length > 0) {
       const horario = articulo.horarios.find((h) => h.id === e.horarioId);

@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { og } from '@/lib/seo';
 import { obtenerArticulo, obtenerArticulos } from '@/lib/datos';
-import { aportacionDe, dinero, etiquetaTipo, imagenDe } from '@/lib/formato';
+import { CATEGORIAS, aportacionDe, dinero, disponibilidadDe, etiquetaTipo, imagenDe } from '@/lib/formato';
+import Link from 'next/link';
 import { SITIO } from '@/lib/sitio';
 import { Migas } from '@/components/Migas';
 import { JsonLd } from '@/components/JsonLd';
@@ -18,6 +19,10 @@ const DESCRIPCIONES_SEO: Record<string, string> = {
   'sesion-personalizada': 'Sesión de una hora a domicilio o por videollamada: configuramos la seguridad del celular de tu familiar y practicamos con el simulador.',
   'taller-para-empresas': 'Taller de seguridad digital de dos horas en tu empresa, para tu equipo o tus clientes adultos mayores, con material para cada participante.',
   'regala-un-taller': 'Patrocina total o parcialmente un taller gratuito de seguridad digital para adultos mayores en una colonia de Aguascalientes.',
+  'kit-familiar': 'Kit familiar con dos guías impresas, dos juegos de tarjetas y acceso al curso para proteger a papá y mamá de estafas por WhatsApp y llamadas.',
+  'guia-impresa-adicional': 'Guía impresa adicional en letra grande con las reglas para reconocer estafas digitales, para otro familiar o el teléfono de casa.',
+  'paquete-tres-sesiones': 'Paquete de tres sesiones a domicilio o por videollamada para configurar el celular de un adulto mayor, practicar y resolver dudas.',
+  'taller-para-empresas-ampliado': 'Taller de seguridad digital de tres horas para grupos de hasta 40 personas, con práctica por equipos en las instalaciones de tu empresa.',
 };
 
 export async function generateStaticParams() {
@@ -46,12 +51,16 @@ async function ContenidoDetalle({ params }: Pick<PageProps<'/tienda/[slug]'>, 'p
   if (!articulo) notFound();
 
   const img = imagenDe(articulo.slug);
-  const otros = (await obtenerArticulos()).filter((a) => a.slug !== articulo.slug).slice(0, 3);
-  const existencias = articulo.variantes.reduce((s, v) => s + v.existencias, 0);
+  // Relacionados: primero los de la misma categoría, luego el resto.
+  const otros = (await obtenerArticulos())
+    .filter((a) => a.slug !== articulo.slug)
+    .sort((a, b) => Number(b.categoria === articulo.categoria) - Number(a.categoria === articulo.categoria))
+    .slice(0, 3);
+  const disp = disponibilidadDe(articulo);
   const aporte = articulo.precio != null ? aportacionDe(articulo.precio, articulo.porcentaje_aportacion) : null;
 
   // Datos estructurados solo con información visible y real de la base (sin reseñas ni valoraciones).
-  const disponible = articulo.tipo === 'producto' ? existencias > 0 : true;
+  const disponible = disp.hay;
   const producto = articulo.tipo !== 'aportacion' && articulo.precio != null && {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -90,16 +99,18 @@ async function ContenidoDetalle({ params }: Pick<PageProps<'/tienda/[slug]'>, 'p
         </div>
 
         <div className="detalle-info">
-          <span className={`etiqueta ${articulo.tipo === 'aportacion' ? 'etiqueta-aporte' : ''}`}>{etiquetaTipo[articulo.tipo]}</span>
+          <div className="etiquetas-detalle">
+            <span className={`etiqueta ${articulo.tipo === 'aportacion' ? 'etiqueta-aporte' : ''}`}>{etiquetaTipo[articulo.tipo]}</span>
+            <Link href={`/tienda?categoria=${articulo.categoria}`} className="etiqueta etiqueta-enlace">{CATEGORIAS.find((c) => c.clave === articulo.categoria)?.nombre}</Link>
+          </div>
           <h1>{articulo.nombre}</h1>
           <p className="detalle-descripcion">{articulo.descripcion}</p>
           <div className="detalle-precio">
             <p className="precio precio-grande">{articulo.precio != null ? dinero(articulo.precio) : <><small>desde </small>{dinero(articulo.precio_minimo ?? 0)}</>}</p>
             <span className="moneda">MXN</span>
-            {articulo.tipo === 'producto' && (
-              <p className={`disponibilidad ${existencias > 0 ? '' : 'agotado'}`}>{existencias > 0 ? `Disponible · ${existencias} piezas` : 'Agotado por ahora'}</p>
-            )}
+            <p className={`disponibilidad ${disp.hay ? '' : 'agotado'}`}>{disp.texto}</p>
           </div>
+          {(articulo.variantes.length > 0 || articulo.horarios.length > 0) && <p className="nota-inventario">Existencias, cupos y horarios del inventario de demostración del proyecto.</p>}
           {articulo.precio != null && aporte != null
             ? <BarraAportacion titulo={articulo.nombre} precio={articulo.precio} aporte={aporte} variante="clara" />
             : <p className="aporte">El 100% de tu aportación va a talleres gratuitos.</p>}

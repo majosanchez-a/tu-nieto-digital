@@ -26,6 +26,23 @@ npm run dev                  # http://localhost:3000
 
 **Sin llaves el proyecto también funciona:** usa los datos de prueba de `lib/demo.ts`, muestra un aviso de "modo demostración" y los pedidos no se guardan. El repositorio no contiene contraseñas, llaves ni datos personales.
 
+### Catálogo completo (Entregable 1)
+
+Ejecuta en **Supabase › SQL Editor**, una sola vez y después de 01, 02 y 03, el script `supabase/04_catalogo_ampliado.sql`. Agrega la columna `categoria` y 4 artículos nuevos con sus variantes. Si la columna aún no existe, el sitio sigue funcionando: deduce la categoría del tipo de artículo.
+
+| Artículo | Categoría | Precio (MXN) | Variante o presentación | Disponibilidad |
+| --- | --- | --- | --- | --- |
+| Kit Tu Nieto Digital | Para mi familia | $400 | Android / iPhone | Existencias por versión |
+| Kit familiar (2 guías) | Para mi familia | $700 | Android / iPhone / Android + iPhone | Existencias por versión |
+| Guía impresa adicional | Para mi familia | $150 | Android / iPhone | Existencias por versión |
+| Sesión personalizada | Para mi familia | $350 | Horario: a domicilio o videollamada | Horarios libres |
+| Paquete de 3 sesiones | Para mi familia | $900 | Modalidad: a domicilio / por videollamada | Cupos del mes |
+| Taller para empresas | Para mi empresa | $3,000 | Hasta 20 personas | Fecha a convenir |
+| Taller para empresas ampliado | Para mi empresa | $5,000 | Hasta 40 personas | Fecha a convenir |
+| Regala un taller | Apoyar a la comunidad | Desde $100 | Monto libre ($100, $250, $500 u otro) | Siempre disponible |
+
+Las existencias, cupos y horarios son un inventario de demostración definido por el equipo y así se indica en cada detalle. Las imágenes son ilustraciones propias del equipo.
+
 Otros comandos: `npm run build` (compilación de producción), `npm start` (servidor de producción), `npm run lint` y `npm run verificar` (conexión con Supabase).
 
 ## Mapa de páginas y rutas
@@ -33,7 +50,7 @@ Otros comandos: `npm run build` (compilación de producción), `npm start` (serv
 | Ruta | Página | Componentes principales | Requisitos | Indexable |
 | --- | --- | --- | --- | --- |
 | `/` | Inicio: propuesta de valor, cómo funciona, destacados, categorías, impacto | `TarjetaArticulo`, `JsonLd` (Organization) | R-013, R-017 | Sí |
-| `/tienda` | Catálogo con búsqueda `?q=` y filtro `?categoria=` | `TarjetaArticulo`, `Migas` | R-013 | Sí (canonical a `/tienda`) |
+| `/tienda` | Catálogo con búsqueda `?q=`, filtro `?categoria=` y orden `?orden=precio-asc` o `precio-desc` | `TarjetaArticulo`, `Migas` | R-013 | Sí (canonical a `/tienda`) |
 | `/tienda/[slug]` | Detalle: imagen, precio, disponibilidad, versión, horario o monto, agregar al carrito | `AgregarAlCarrito`, `Migas`, `JsonLd` (Product) | R-013, R-014, R-016, R-017, R-020 | Sí |
 | `/carrito` | Carrito: cantidades, eliminar, subtotal y aportación | `VistaCarrito` | R-015, R-017 | No (`noindex`) |
 | `/checkout` | Datos, entrega, aviso de privacidad y pago de demostración | `FormularioCheckout`, acción `crearPedido` | R-015, R-018, R-019, R-025 | No (`noindex`) |

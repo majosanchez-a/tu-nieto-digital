@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useCarrito } from '@/lib/carrito';
-import { dinero, imagenDe } from '@/lib/formato';
+import { dinero, imagenDe, nombreVariante } from '@/lib/formato';
 import { SITIO } from '@/lib/sitio';
 import { IconoBasura, IconoCorazon } from './Iconos';
 
@@ -35,7 +35,7 @@ export function VistaCarrito() {
               <Image src={imagenDe(i.slug).src} alt="" width={96} height={72} className="linea-imagen" />
               <div className="linea-info">
                 <p className="linea-nombre"><Link href={`/tienda/${i.slug}`}>{i.nombre}</Link></p>
-                {i.varianteNombre && <p className="linea-detalle">Versión: {i.varianteNombre}</p>}
+                {i.varianteNombre && <p className="linea-detalle">{nombreVariante(i.tipo)}: {i.varianteNombre}</p>}
                 {i.horarioTexto && <p className="linea-detalle">{i.horarioTexto}</p>}
                 <p className="linea-detalle">{dinero(i.precioUnitario)} c/u</p>
               </div>
