@@ -380,9 +380,9 @@ main:focus { outline: none; }
   .linea-total { grid-area: total; }
   .linea-carrito .boton-icono { grid-area: borrar; justify-self: end; }
   .campos-domicilio { grid-template-columns: 1fr; }
-  .controles-catalogo { flex-direction: column; align-items: stretch; }
-  .buscador-catalogo { flex-basis: auto; }
-  .filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .controles-catalogo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .buscador-catalogo { flex-basis: auto; width: 100%; }
+  .filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; max-width: 100%; min-width: 0; scrollbar-width: thin; }
   .filtro { white-space: nowrap; }
   .transparencia-caja { padding: 22px; }
 }
