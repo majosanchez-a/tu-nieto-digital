@@ -18,7 +18,8 @@ export function PieDePagina() {
         <nav aria-label="Proyecto" className="pie-columna">
           <p>PROYECTO</p>
           <Link href="/como-funciona">Cómo funciona</Link>
-          <Link href="/como-funciona#talleres">Talleres gratuitos</Link>
+          <Link href="/talleres">Talleres gratuitos</Link>
+          <Link href="/guia-contra-fraudes">Guía contra fraudes</Link>
           <Link href="/aviso-de-privacidad">Aviso de privacidad</Link>
         </nav>
       </div>

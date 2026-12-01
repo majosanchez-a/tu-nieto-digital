@@ -4,14 +4,14 @@ import type { Metadata } from 'next';
 import { og } from '@/lib/seo';
 import { obtenerArticulos } from '@/lib/datos';
 import { CATEGORIAS, categoriaDe, precioOrden } from '@/lib/formato';
-import type { Categoria } from '@/lib/tipos';
+import type { Articulo, Categoria } from '@/lib/tipos';
 import { TarjetaArticulo } from '@/components/TarjetaArticulo';
 import { Migas } from '@/components/Migas';
 import { IconoBuscar } from '@/components/Iconos';
 
 export const metadata: Metadata = {
-  title: 'Tienda de seguridad digital para adultos mayores',
-  description: 'Kit con guía y tarjetas de práctica, sesiones personalizadas a domicilio y talleres para empresas. Precios en pesos y aportación social visible en cada artículo.',
+  title: { absolute: 'Tienda de seguridad digital para adultos mayores' },
+  description: 'Kits con guía impresa, clases de celular a domicilio y talleres para empresas contra fraudes digitales. Precios en pesos y aportación social en cada artículo.',
   // Los filtros y búsquedas apuntan a la versión preferida del catálogo
   alternates: { canonical: '/tienda' },
   openGraph: og({ title: 'Tienda de seguridad digital para adultos mayores | Tu Nieto Digital', description: 'Kits, sesiones y talleres contra fraudes digitales para adultos mayores.', url: '/tienda' }),
@@ -35,14 +35,24 @@ function urlCatalogo(p: { q?: string; categoria?: string; orden?: string }) {
 
 const sinAcentos = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+type Filtros = { q: string; categoria: Categoria | ''; orden: string };
+
+// Lee la búsqueda, la categoría y el orden de la URL (cambian en cada visita).
 async function Catalogo({ searchParams }: Pick<PageProps<'/tienda'>, 'searchParams'>) {
   const sp = await searchParams;
   const q = typeof sp.q === 'string' ? sp.q.trim().slice(0, 60) : '';
   const categoria = (typeof sp.categoria === 'string' && CATEGORIAS.some((c) => c.clave === sp.categoria) ? sp.categoria : '') as Categoria | '';
-
   const orden = ORDENES.some((o) => o.clave === sp.orden) ? String(sp.orden) : '';
+  return <VistaCatalogo articulos={await obtenerArticulos()} filtros={{ q, categoria, orden }} />;
+}
 
-  const articulos = await obtenerArticulos();
+// Mientras se leen los filtros se muestra el catálogo completo (datos en caché, sin filtros).
+// Así las 8 tarjetas van en el HTML inicial y cualquier buscador las ve, aunque no ejecute JavaScript.
+async function CatalogoCompleto() {
+  return <VistaCatalogo articulos={await obtenerArticulos()} filtros={{ q: '', categoria: '', orden: '' }} />;
+}
+
+function VistaCatalogo({ articulos, filtros: { q, categoria, orden } }: { articulos: Articulo[]; filtros: Filtros }) {
   const filtrados = articulos.filter((a) => {
     const coincideCategoria = !categoria || categoriaDe(a) === categoria;
     const coincideBusqueda = !q || sinAcentos(`${a.nombre} ${a.descripcion} ${a.incluye.join(' ')}`).includes(sinAcentos(q));
@@ -85,7 +95,7 @@ async function Catalogo({ searchParams }: Pick<PageProps<'/tienda'>, 'searchPara
 
       {filtrados.length > 0 ? (
         <div className="rejilla">
-          {filtrados.map((a, i) => <TarjetaArticulo key={a.id} articulo={a} prioridad={i === 0} />)}
+          {filtrados.map((a, i) => <TarjetaArticulo key={a.id} articulo={a} prioridad={i === 0} nivel="h2" />)}
         </div>
       ) : (
         <div className="estado-vacio">
@@ -98,22 +108,13 @@ async function Catalogo({ searchParams }: Pick<PageProps<'/tienda'>, 'searchPara
   );
 }
 
-function CatalogoCargando() {
-  return (
-    <div role="status" aria-live="polite">
-      <p className="solo-lectores">Cargando el catálogo…</p>
-      <div className="rejilla">{[1, 2, 3].map((n) => <div key={n} className="esqueleto esqueleto-tarjeta" />)}</div>
-    </div>
-  );
-}
-
 export default function Tienda(props: PageProps<'/tienda'>) {
   return (
     <div className="contenedor pagina">
       <Migas migas={[{ nombre: 'Inicio', ruta: '/' }, { nombre: 'Tienda', ruta: '/tienda' }]} />
-      <h1>Tienda solidaria</h1>
-      <p className="subtitulo">Kits, sesiones y talleres para proteger a los adultos mayores de los fraudes digitales.</p>
-      <Suspense fallback={<CatalogoCargando />}>
+      <h1>Tienda solidaria de seguridad digital</h1>
+      <p className="subtitulo">Kits con guía impresa, clases de celular y talleres para proteger a los adultos mayores de los fraudes por WhatsApp y llamadas. Cada artículo muestra su precio, su disponibilidad y cuánto va a talleres gratuitos.</p>
+      <Suspense fallback={<CatalogoCompleto />}>
         <Catalogo searchParams={props.searchParams} />
       </Suspense>
     </div>

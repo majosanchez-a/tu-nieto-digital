@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { og } from '@/lib/seo';
@@ -13,17 +12,9 @@ import { TarjetaArticulo } from '@/components/TarjetaArticulo';
 import { AgregarAlCarrito } from '@/components/AgregarAlCarrito';
 import { IconoCamion, IconoLibro, IconoQR, IconoTarjetas, IconoUbicacion, IconoVideo } from '@/components/Iconos';
 import { BarraAportacion } from '@/components/BarraAportacion';
+import { CONTENIDO } from '@/lib/contenido';
+import { Compartir } from '@/components/Compartir';
 
-const DESCRIPCIONES_SEO: Record<string, string> = {
-  'kit-tu-nieto-digital': 'Kit con guía impresa, tarjetas de práctica y acceso al curso para que tus papás y abuelos reconozcan estafas por WhatsApp y llamadas.',
-  'sesion-personalizada': 'Sesión de una hora a domicilio o por videollamada: configuramos la seguridad del celular de tu familiar y practicamos con el simulador.',
-  'taller-para-empresas': 'Taller de seguridad digital de dos horas en tu empresa, para tu equipo o tus clientes adultos mayores, con material para cada participante.',
-  'regala-un-taller': 'Patrocina total o parcialmente un taller gratuito de seguridad digital para adultos mayores en una colonia de Aguascalientes.',
-  'kit-familiar': 'Kit familiar con dos guías impresas, dos juegos de tarjetas y acceso al curso para proteger a papá y mamá de estafas por WhatsApp y llamadas.',
-  'guia-impresa-adicional': 'Guía impresa adicional en letra grande con las reglas para reconocer estafas digitales, para otro familiar o el teléfono de casa.',
-  'paquete-tres-sesiones': 'Paquete de tres sesiones a domicilio o por videollamada para configurar el celular de un adulto mayor, practicar y resolver dudas.',
-  'taller-para-empresas-ampliado': 'Taller de seguridad digital de tres horas para grupos de hasta 40 personas, con práctica por equipos en las instalaciones de tu empresa.',
-};
 
 export async function generateStaticParams() {
   return (await obtenerArticulos()).map((a) => ({ slug: a.slug }));
@@ -32,14 +23,16 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: PageProps<'/tienda/[slug]'>): Promise<Metadata> {
   const { slug } = await props.params;
   const a = await obtenerArticulo(slug);
-  if (!a) return { title: 'Artículo no encontrado', robots: { index: false } };
-  const descripcion = DESCRIPCIONES_SEO[a.slug] ?? a.descripcion;
+  if (!a) notFound();
+  const c = CONTENIDO[a.slug];
+  const descripcion = c?.descripcion ?? a.descripcion;
   const img = imagenDe(a.slug);
   return {
-    title: a.nombre,
+    // Título por búsqueda principal (matriz keyword → URL); sin marca cuando no cabe en ~60 caracteres.
+    title: c ? { absolute: c.titulo } : a.nombre,
     description: descripcion,
     alternates: { canonical: `/tienda/${a.slug}` },
-    openGraph: og({ title: `${a.nombre} | ${SITIO.nombre}`, description: descripcion, url: `/tienda/${a.slug}`, images: [{ url: img.src, width: 1200, height: 900, alt: img.alt }] }),
+    openGraph: og({ title: c?.titulo ?? `${a.nombre} | ${SITIO.nombre}`, description: descripcion, url: `/tienda/${a.slug}`, images: [{ url: img.src, width: 1200, height: 900, alt: img.alt }] }),
   };
 }
 
@@ -61,14 +54,17 @@ async function ContenidoDetalle({ params }: Pick<PageProps<'/tienda/[slug]'>, 'p
 
   // Datos estructurados solo con información visible y real de la base (sin reseñas ni valoraciones).
   const disponible = disp.hay;
+  const c = CONTENIDO[articulo.slug];
+  const esServicio = articulo.tipo === 'servicio';
   const producto = articulo.tipo !== 'aportacion' && articulo.precio != null && {
     '@context': 'https://schema.org',
-    '@type': 'Product',
+    '@type': esServicio ? 'Service' : 'Product',
     name: articulo.nombre,
     description: articulo.descripcion,
-    sku: articulo.slug,
     image: `${SITIO.url}${img.src}`,
-    brand: { '@type': 'Brand', name: SITIO.nombre },
+    ...(esServicio
+      ? { provider: { '@type': 'Organization', name: SITIO.nombre, url: SITIO.url }, areaServed: 'Aguascalientes, México' }
+      : { sku: articulo.slug, brand: { '@type': 'Brand', name: SITIO.nombre } }),
     offers: {
       '@type': 'Offer',
       price: articulo.precio.toFixed(2),
@@ -103,6 +99,7 @@ async function ContenidoDetalle({ params }: Pick<PageProps<'/tienda/[slug]'>, 'p
             <span className={`etiqueta ${articulo.tipo === 'aportacion' ? 'etiqueta-aporte' : ''}`}>{etiquetaTipo[articulo.tipo]}</span>
             <Link href={`/tienda?categoria=${articulo.categoria}`} className="etiqueta etiqueta-enlace">{CATEGORIAS.find((c) => c.clave === articulo.categoria)?.nombre}</Link>
           </div>
+          {c && <p className="detalle-lema">{c.lema}</p>}
           <h1>{articulo.nombre}</h1>
           <p className="detalle-descripcion">{articulo.descripcion}</p>
           <div className="detalle-precio">
@@ -140,6 +137,34 @@ async function ContenidoDetalle({ params }: Pick<PageProps<'/tienda/[slug]'>, 'p
         </ul>
       </section>
 
+      {c && (
+        <>
+          <section className="seccion" aria-labelledby="titulo-beneficios">
+            <h2 id="titulo-beneficios">Beneficios</h2>
+            <ul className="detalle-secciones">
+              {c.beneficios.map((b) => (
+                <li key={b.titulo} className="incluye-tarjeta"><h3>{b.titulo}</h3><p>{b.texto}</p></li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="seccion detalle-texto" aria-labelledby="titulo-para-quien">
+            <h2 id="titulo-para-quien">Para quién es</h2>
+            <p>{c.paraQuien}</p>
+            <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+            {c.preguntas.map((q) => (
+              <div key={q.p} className="pregunta">
+                <h3>{q.p}</h3>
+                <p>{q.r}</p>
+              </div>
+            ))}
+            <p className="enlace-guia">¿Quieres empezar hoy mismo? Lee la guía gratuita <Link href="/guia-contra-fraudes">cómo bloquear llamadas de números desconocidos y evitar fraudes</Link>.</p>
+          </section>
+        </>
+      )}
+
+      <Compartir ruta={`/tienda/${articulo.slug}`} texto={c?.titulo ?? articulo.nombre} />
+
       <section className="seccion" aria-labelledby="titulo-relacionados">
         <h2 id="titulo-relacionados">También te puede interesar</h2>
         <div className="rejilla">
@@ -150,22 +175,13 @@ async function ContenidoDetalle({ params }: Pick<PageProps<'/tienda/[slug]'>, 'p
   );
 }
 
-function DetalleCargando() {
-  return (
-    <div className="detalle" role="status" aria-live="polite">
-      <p className="solo-lectores">Cargando el artículo…</p>
-      <div className="esqueleto" style={{ aspectRatio: '4 / 3' }} />
-      <div className="esqueleto" style={{ height: 420 }} />
-    </div>
-  );
-}
-
+// Sin <Suspense> ni pantalla de carga: las fichas se generan al compilar (generateStaticParams)
+// con datos en caché, así el H1 y todo el texto van en el HTML inicial y los ve cualquier buscador,
+// aunque no ejecute JavaScript.
 export default function DetalleArticulo(props: PageProps<'/tienda/[slug]'>) {
   return (
     <div className="contenedor pagina">
-      <Suspense fallback={<DetalleCargando />}>
-        <ContenidoDetalle params={props.params} />
-      </Suspense>
+      <ContenidoDetalle params={props.params} />
     </div>
   );
 }

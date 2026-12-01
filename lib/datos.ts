@@ -42,7 +42,7 @@ function normalizar(fila: Record<string, unknown>): Articulo {
 export async function obtenerArticulos(): Promise<Articulo[]> {
   'use cache';
   cacheLife('minutes'); // el catálogo se actualiza cada pocos minutos
-  if (!supabaseConfigurado) return ordenar(ARTICULOS_DEMO);
+  if (!supabaseConfigurado) return ordenar(ARTICULOS_DEMO).map(soloHorariosFuturos);
   const columnas = 'id, slug, nombre, tipo, descripcion, incluye, precio, precio_minimo, duracion_min, cupo_maximo, porcentaje_aportacion, variantes(id, nombre, existencias), horarios(id, inicio, fin, modalidad)';
   const consulta = (cols: string) => clientePublico().from('articulos').select(cols).eq('activo', true);
   let { data, error } = await consulta(`${columnas}, categoria`);
@@ -51,7 +51,13 @@ export async function obtenerArticulos(): Promise<Articulo[]> {
     ({ data, error } = await consulta(columnas));
   }
   if (error) throw new Error('No se pudo cargar el catálogo desde Supabase: ' + error.message);
-  return ordenar(((data ?? []) as unknown as Record<string, unknown>[]).map(normalizar));
+  return ordenar(((data ?? []) as unknown as Record<string, unknown>[]).map(normalizar)).map(soloHorariosFuturos);
+}
+
+/** Quita los horarios que ya pasaron: la disponibilidad que se muestra (y la de los datos estructurados) debe ser real. */
+function soloHorariosFuturos(a: Articulo): Articulo {
+  const ahora = Date.now();
+  return { ...a, horarios: a.horarios.filter((h) => new Date(h.inicio).getTime() > ahora) };
 }
 
 /** Un artículo por su slug, o null si no existe. */

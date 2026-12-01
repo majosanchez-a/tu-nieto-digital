@@ -87,7 +87,7 @@ export default async function Inicio() {
         <p className="sobretitulo">El problema</p>
         <div className="seccion-encabezado">
           <h2 id="titulo-problema">Las estafas llegan por donde ellos platican</h2>
-          <p>Mensajes y llamadas son la puerta de entrada. Por eso enseñamos a reconocer las señales, no solo a usar el celular.</p>
+          <p>Mensajes y llamadas son la puerta de entrada. Por eso enseñamos a reconocer las señales, no solo a usar el celular. Empieza con nuestra <Link href="/guia-contra-fraudes">guía para bloquear llamadas de números desconocidos</Link>.</p>
         </div>
         <ul className="estadisticas">
           <li className="estadistica">
@@ -137,7 +137,7 @@ export default async function Inicio() {
             <p className="sobretitulo">Transparencia</p>
             <h2 id="titulo-transparencia">Tu compra, desglosada</h2>
             <p>Antes de pagar ves cuánto de tu compra se va a la comunidad. Cada aportación queda registrada y se asigna a un taller.</p>
-            <Link href="/como-funciona#talleres" className="boton boton-acento">Conoce los talleres</Link>
+            <Link href="/talleres" className="boton boton-acento">Conoce los talleres</Link>
           </div>
           <div className="transparencia-caja">
             <BarraAportacion titulo={kit?.nombre ?? 'Kit Tu Nieto Digital'} precio={precioKit} aporte={aportacionDe(precioKit, porcentaje)} />

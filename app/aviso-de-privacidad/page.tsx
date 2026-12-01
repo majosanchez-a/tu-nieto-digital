@@ -4,7 +4,7 @@ import { Migas } from '@/components/Migas';
 
 export const metadata: Metadata = {
   title: 'Aviso de privacidad',
-  description: 'Qué datos pide Tu Nieto Digital al registrar un pedido, para qué se usan y cómo se protegen.',
+  description: 'Aviso de privacidad de Tu Nieto Digital: qué datos pide la tienda al registrar un pedido, para qué se usan, quién puede consultarlos y cómo se protegen.',
   alternates: { canonical: '/aviso-de-privacidad' },
   openGraph: og({ title: 'Aviso de privacidad | Tu Nieto Digital', url: '/aviso-de-privacidad' }),
 };

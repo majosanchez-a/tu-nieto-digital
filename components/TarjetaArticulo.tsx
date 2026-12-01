@@ -18,18 +18,21 @@ function accionDe(a: Articulo) {
   return 'Ver detalle';
 }
 
-export function TarjetaArticulo({ articulo, prioridad = false }: { articulo: Articulo; prioridad?: boolean }) {
+// nivel: h2 cuando la tarjeta va directo bajo el H1 (catálogo) y h3 cuando va dentro de una sección con H2.
+export function TarjetaArticulo({ articulo, prioridad = false, nivel = 'h3' }: { articulo: Articulo; prioridad?: boolean; nivel?: 'h2' | 'h3' }) {
+  const Titulo = nivel;
   const img = imagenDe(articulo.slug);
   const aporte = articulo.precio != null ? aportacionDe(articulo.precio, articulo.porcentaje_aportacion) : null;
   const disp = disponibilidadDe(articulo);
   return (
     <article className="tarjeta">
       <Link href={`/tienda/${articulo.slug}`} className="tarjeta-imagen" tabIndex={-1} aria-hidden="true">
-        <Image src={img.src} alt="" width={600} height={450} priority={prioridad} sizes="(max-width: 700px) 100vw, 300px" />
+        {/* El enlace de la imagen se oculta a lectores de pantalla (repite al del título), pero el alt describe la ilustración */}
+        <Image src={img.src} alt={img.alt} width={600} height={450} priority={prioridad} sizes="(max-width: 700px) 100vw, 300px" />
       </Link>
       <div className="tarjeta-cuerpo">
         <span className={`etiqueta ${articulo.tipo === 'aportacion' ? 'etiqueta-aporte' : ''}`}>{etiquetaDe(articulo)}</span>
-        <h3><Link href={`/tienda/${articulo.slug}`}>{articulo.nombre}</Link></h3>
+        <Titulo className="tarjeta-titulo"><Link href={`/tienda/${articulo.slug}`}>{articulo.nombre}</Link></Titulo>
         <p>{articulo.descripcion}</p>
         <p className={`tarjeta-disponible ${disp.hay ? '' : 'sin-disponibilidad'}`}>{disp.texto}</p>
         <div className="tarjeta-pie">

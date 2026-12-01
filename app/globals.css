@@ -180,9 +180,9 @@ main:focus { outline: none; }
 .tarjeta:hover { box-shadow: var(--sombra); transform: translateY(-3px); }
 .tarjeta-imagen img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--menta); }
 .tarjeta-cuerpo { display: flex; flex-direction: column; gap: 8px; padding: 20px; flex: 1; }
-.tarjeta-cuerpo h3 { margin: 4px 0 0; font-size: 1.25rem; }
-.tarjeta-cuerpo h3 a { color: var(--verde-oscuro); text-decoration: none; }
-.tarjeta-cuerpo h3 a:hover { text-decoration: underline; }
+.tarjeta-cuerpo .tarjeta-titulo { margin: 4px 0 0; font-size: 1.25rem; line-height: 1.25; }
+.tarjeta-cuerpo .tarjeta-titulo a { color: var(--verde-oscuro); text-decoration: none; }
+.tarjeta-cuerpo .tarjeta-titulo a:hover { text-decoration: underline; }
 .tarjeta-cuerpo p { margin: 0; color: var(--gris); font-size: .95rem; }
 .tarjeta-disponible { font-size: .85rem !important; display: inline-flex; align-items: center; gap: 8px; }
 .tarjeta-disponible::before { content: ''; width: 8px; height: 8px; border-radius: 4px; background: #1F8A70; }
@@ -368,7 +368,7 @@ main:focus { outline: none; }
   .contenedor { padding: 0 18px; }
   .encabezado { position: static; }
   .buscador { order: 3; flex-basis: 100%; }
-  .nav-principal { order: 4; width: 100%; overflow-x: auto; flex-wrap: nowrap; gap: 20px; }
+  .nav-principal { order: 4; width: 100%; flex-wrap: wrap; gap: 0 18px; }
   .encabezado-fila .boton-carrito { margin-left: auto; }
   .hero-fila { padding-top: 44px; padding-bottom: 48px; gap: 32px; }
   .hero .acciones .boton { width: 100%; }
@@ -382,7 +382,7 @@ main:focus { outline: none; }
   .campos-domicilio { grid-template-columns: 1fr; }
   .controles-catalogo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
   .buscador-catalogo { flex-basis: auto; width: 100%; }
-  .filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; max-width: 100%; min-width: 0; scrollbar-width: thin; }
+  .filtros { flex-wrap: wrap; max-width: 100%; min-width: 0; }
   .filtro { white-space: nowrap; }
   .transparencia-caja { padding: 22px; }
 }
@@ -400,3 +400,29 @@ main:focus { outline: none; }
 .etiquetas-detalle { display: flex; flex-wrap: wrap; gap: 8px; }
 .etiqueta-enlace { background: #fff; border: 1.5px solid var(--linea-fuerte); text-decoration: none; color: var(--verde-oscuro); }
 .etiqueta-enlace:hover { border-color: var(--verde); color: var(--verde-oscuro); }
+
+/* Entregable 3 · contenido SEO */
+.detalle-lema { font-family: var(--mono); font-size: .78rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--verde); margin: 14px 0 -4px; }
+.detalle-texto { max-width: 860px; }
+.detalle-texto h2 + p { margin-top: 0; }
+.detalle-texto h2:not(:first-child) { margin-top: 40px; }
+.pregunta { border-top: 1px solid var(--linea); padding: 14px 0 4px; }
+.pregunta h3 { font-size: 1.08rem; margin: 0 0 4px; }
+.pregunta p { margin: 0 0 8px; color: #2E4449; }
+.compartir { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 32px; }
+.compartir p { margin: 0; width: 100%; font-weight: 600; color: var(--verde-oscuro); }
+.compartir a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--linea-fuerte); border-radius: 999px; background: var(--blanco); color: var(--verde-oscuro); font-weight: 600; text-decoration: none; }
+.compartir a:hover { border-color: var(--verde); background: var(--menta); }
+.enlace-guia { margin-top: 28px; padding: 16px 18px; background: var(--menta); border-radius: 16px; }
+.guia-pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 12px 0 0; }
+.guia-pasos > li { background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 20px 22px; }
+.guia-pasos h3 { font-size: 1.1rem; margin: 0 0 8px; }
+.guia-pasos ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.guia-pasos p { margin: 10px 0 0; font-size: .93rem; color: var(--gris); }
+.ruta { font-weight: 600; color: var(--verde-oscuro); }
+.aviso-guia { background: var(--acento-suave); border-radius: 16px; padding: 16px 18px; margin: 20px 0; }
+.fuentes { font-size: .9rem; color: var(--gris); }
+.fuentes li { margin-bottom: 4px; }
+.actualizado { font-family: var(--mono); font-size: .8rem; color: var(--gris); margin-top: 8px; }
+.pagina-texto h2 { margin-top: 2.2em; }
+.pagina-texto .actualizado + h2, .pagina-texto .subtitulo + h2 { margin-top: 1.6em; }

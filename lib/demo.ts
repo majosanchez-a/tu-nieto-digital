@@ -33,8 +33,10 @@ export const ARTICULOS_DEMO: Articulo[] = [
     incluye: ['Configuración de seguridad del celular', 'Práctica con el simulador'],
     precio: 350, precio_minimo: null, duracion_min: 60, cupo_maximo: 1, porcentaje_aportacion: 30, variantes: [],
     horarios: [
-      { id: 'demo-h1', inicio: '2026-11-28T16:00:00Z', fin: '2026-11-28T17:00:00Z', modalidad: 'domicilio' },
-      { id: 'demo-h2', inicio: '2026-11-28T18:00:00Z', fin: '2026-11-28T19:00:00Z', modalidad: 'videollamada' },
+      { id: 'demo-h1', inicio: '2026-12-09T16:00:00Z', fin: '2026-12-09T17:00:00Z', modalidad: 'domicilio' },
+      { id: 'demo-h2', inicio: '2026-12-09T18:00:00Z', fin: '2026-12-09T19:00:00Z', modalidad: 'videollamada' },
+      { id: 'demo-h3', inicio: '2026-12-16T16:00:00Z', fin: '2026-12-16T17:00:00Z', modalidad: 'domicilio' },
+      { id: 'demo-h4', inicio: '2026-12-16T18:00:00Z', fin: '2026-12-16T19:00:00Z', modalidad: 'videollamada' },
     ],
   },
   {

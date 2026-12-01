@@ -4,8 +4,8 @@ import { og } from '@/lib/seo';
 import { Migas } from '@/components/Migas';
 
 export const metadata: Metadata = {
-  title: 'Cómo funciona: talleres gratuitos de seguridad digital',
-  description: 'Así funciona la tienda solidaria: una parte de cada compra financia talleres gratuitos de seguridad digital para adultos mayores en colonias de Aguascalientes.',
+  title: 'Cómo funciona la tienda solidaria',
+  description: 'Así funciona la tienda solidaria: compras como invitado, tu familiar aprende en casa y una parte de cada venta financia talleres gratuitos en Aguascalientes.',
   alternates: { canonical: '/como-funciona' },
   openGraph: og({ title: 'Cómo funciona | Tu Nieto Digital', description: 'Cada compra financia talleres gratuitos de seguridad digital en Aguascalientes.', url: '/como-funciona' }),
 };
@@ -29,10 +29,7 @@ export default function ComoFunciona() {
       </ol>
 
       <h2 id="talleres">Los talleres gratuitos</h2>
-      <h3>¿Dónde se imparten?</h3>
-      <p>En centros comunitarios, parroquias, grupos del DIF y comités vecinales de Aguascalientes que prestan el espacio y convocan a los asistentes.</p>
-      <h3>¿Cómo medimos lo aprendido?</h3>
-      <p>Cada asistente contesta un cuestionario anónimo antes y después del taller. Los resultados por zona se publicarán en el mapa de impacto.</p>
+      <p>Los talleres se imparten en espacios comunitarios de Aguascalientes y miden lo aprendido con un cuestionario antes y después. Todo el detalle está en la página de <Link href="/talleres">talleres gratuitos para adultos mayores</Link>.</p>
 
       <h2>Preguntas frecuentes</h2>
       <h3>¿Tengo que crear una cuenta para comprar?</h3>

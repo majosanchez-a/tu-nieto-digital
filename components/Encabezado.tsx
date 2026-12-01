@@ -16,7 +16,8 @@ export function Encabezado() {
           <nav aria-label="Principal" className="nav-principal">
             <Link href="/tienda">Tienda</Link>
             <Link href="/como-funciona">Cómo funciona</Link>
-            <Link href="/como-funciona#talleres">Talleres</Link>
+            <Link href="/talleres">Talleres</Link>
+            <Link href="/guia-contra-fraudes">Guía antifraude</Link>
           </nav>
           <form action="/tienda" method="get" role="search" className="buscador">
             <label htmlFor="buscar" className="solo-lectores">Buscar en la tienda</label>
